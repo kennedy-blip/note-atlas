@@ -35,15 +35,17 @@ jobs:
           echo "Using ANDROID_HOME=${SDK_ROOT}"
           echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
+          mkdir -p "${SDK_ROOT}/licenses" || true
           SDKMANAGER=$(command -v sdkmanager || find "${SDK_ROOT}" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
           if [ -n "${SDKMANAGER}" ]; then
             echo "Found sdkmanager: ${SDKMANAGER}"
+            set +o pipefail
             yes | "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" --licenses >/dev/null 2>&1 || true
+            set -o pipefail
             "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
-          else
-            echo "Preinstalled platforms:"
-            ls -la "${SDK_ROOT}/platforms" "${SDK_ROOT}/build-tools"
           fi
+          printf "sdk.dir=%s\n" "${SDK_ROOT}" > android/local.properties
+          ls -la "${SDK_ROOT}/platforms" "${SDK_ROOT}/build-tools" "${SDK_ROOT}/licenses"
 
       - name: Setup Gradle 8.5
         uses: gradle/actions/setup-gradle@v4
@@ -69,7 +71,16 @@ jobs:
       - name: Build Android APK with Gradle
         run: |
           cd android
-          gradle assembleDebug --no-daemon
+          set +e
+          gradle assembleDebug --no-daemon --console=plain > gradle-build.log 2>&1
+          RC=$?
+          set -e
+          tail -n 120 gradle-build.log
+          if [ $RC -ne 0 ]; then
+            ERR_SUMMARY=$(grep -E "FAILURE:|What went wrong:|Execution failed|error:|Exception" -A 3 gradle-build.log | head -n 20 | tr '\n' ' ')
+            echo "::error title=Gradle Build Failed::${ERR_SUMMARY:-Gradle exited with code $RC}"
+            exit $RC
+          fi
 
       - name: Bundle APK + SHA-256 into public/downloads
         run: |
