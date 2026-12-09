@@ -91,7 +91,7 @@ class AtlasScanPlugin : Plugin() {
         val scaled = if (scale < 1.0) {
             Bitmap.createScaledBitmap(srcBitmap, targetW, targetH, true)
         } else {
-            srcBitmap.copy(Bitmap.Config.ARGB_8888, true)
+            srcBitmap.copy(Bitmap.Config.ARGB_8888, true) ?: srcBitmap
         }
 
         val pixels = IntArray(targetW * targetH)

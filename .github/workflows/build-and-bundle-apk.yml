@@ -77,7 +77,7 @@ jobs:
           set -e
           tail -n 120 gradle-build.log
           if [ $RC -ne 0 ]; then
-            ERR_SUMMARY=$(grep -E "FAILURE:|What went wrong:|Execution failed|error:|Exception" -A 3 gradle-build.log | head -n 20 | tr '\n' ' ')
+            ERR_SUMMARY=$(grep -E "^e: |error:|Execution failed|What went wrong:" gradle-build.log | head -n 15 | tr '\n' ' ')
             echo "::error title=Gradle Build Failed::${ERR_SUMMARY:-Gradle exited with code $RC}"
             exit $RC
           fi
