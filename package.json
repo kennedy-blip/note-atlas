@@ -1,0 +1,32 @@
+{
+  "name": "note-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NOTE-ATLAS — Local-first CRDT notes, databases, knowledge graph, SRS flashcards, Zen writer, and offline Android APK.",
+  "scripts": {
+    "dev": "vite dev --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "build:capacitor": "BUILD_TARGET=capacitor vite build",
+    "test": "node --test tests/*.test.js && python3 -m unittest discover -s tests -p 'test_*.py'",
+    "test:js": "node --test tests/*.test.js",
+    "test:py": "python3 -m unittest discover -s tests -p 'test_*.py'",
+    "check:zero-ts": "node scripts/check-stack.js",
+    "api": "python3 api/note_atlas.py"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^3.0.10",
+    "@sveltejs/adapter-vercel": "^5.10.3",
+    "@sveltejs/kit": "^2.20.2",
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "vite": "^6.0.11"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.1",
+    "@capacitor/core": "^6.2.1",
+    "katex": "^0.16.21",
+    "svelte": "^5.25.0"
+  }
+}
