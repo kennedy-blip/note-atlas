@@ -37,8 +37,8 @@ class AtlasVaultPlugin : Plugin() {
         val t0 = System.nanoTime()
         val path = context.filesDir ?: Environment.getDataDirectory()
         val stat = StatFs(path.absolutePath)
-        val availableBytes = stat.availableBlocksLong * stat.blockSizeLong
-        val totalBytes = stat.totalBlocksLong * stat.blockSizeLong
+        val availableBytes = stat.availableBytes
+        val totalBytes = stat.totalBytes
         val vaultFiles = vaultDir().listFiles()?.size ?: 0
         val vaultBytes = vaultDir().listFiles()?.sumOf { it.length() } ?: 0L
 
