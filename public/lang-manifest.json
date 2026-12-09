@@ -1,49 +1,49 @@
 {
-  "generatedAt": "2026-12-09T02:21:11.766Z",
+  "generatedAt": "2026-12-09T02:25:18.376Z",
   "typescriptPct": 0,
-  "totalSourceBytes": 543662,
+  "totalSourceBytes": 545009,
   "breakdown": [
     {
       "language": "Svelte",
       "color": "#ff3e00",
       "files": 29,
-      "bytes": 220875,
-      "pct": 40.63
+      "bytes": 222222,
+      "pct": 40.77
     },
     {
       "language": "JavaScript",
       "color": "#f7df1e",
       "files": 36,
       "bytes": 217377,
-      "pct": 39.98
+      "pct": 39.89
     },
     {
       "language": "Python",
       "color": "#3776ab",
       "files": 5,
       "bytes": 66214,
-      "pct": 12.18
+      "pct": 12.15
     },
     {
       "language": "Kotlin",
       "color": "#7f52ff",
       "files": 5,
       "bytes": 22594,
-      "pct": 4.16
+      "pct": 4.15
     },
     {
       "language": "GLSL",
       "color": "#5586a4",
       "files": 2,
       "bytes": 7431,
-      "pct": 1.37
+      "pct": 1.36
     },
     {
       "language": "CSS",
       "color": "#264de4",
       "files": 1,
       "bytes": 9171,
-      "pct": 1.69
+      "pct": 1.68
     }
   ]
 }

@@ -47,11 +47,45 @@
 				byteSize = Number(meta.byteSize || 0);
 				sha256 = meta.sha256 || '';
 				generatedAt = meta.generatedAt || generatedAt;
-				checking = false;
-				return;
+				if (hasReleaseAsset) {
+					checking = false;
+					return;
+				}
 			}
 		} catch {
-			// Static Capacitor / offline mode -> continue to local probes below
+			// Static Capacitor / offline mode -> continue to local & GitHub probes below
+		}
+
+		// 2. Direct GitHub Release tag probe (handles static Capacitor builds or sandboxed proxy servers)
+		try {
+			const ghRes = await fetch(
+				`https://api.github.com/repos/${APK_METADATA.repoSlug}/releases/tags/${encodeURIComponent(releaseTag)}`,
+				{ headers: { Accept: 'application/vnd.github+json' } }
+			);
+			if (ghRes.ok) {
+				const rel = await ghRes.json();
+				const assets = Array.isArray(rel.assets) ? rel.assets : [];
+				const apkAsset =
+					assets.find((a) => a.name === APK_METADATA.releaseFilename) ||
+					assets.find((a) => String(a.name || '').endsWith('.apk')) ||
+					null;
+				if (apkAsset?.browser_download_url) {
+					releaseExists = true;
+					hasReleaseAsset = true;
+					releaseUrl = rel.html_url || releaseUrl;
+					releaseAssetUrl = apkAsset.browser_download_url;
+					packageKind = 'github-release-apk';
+					buildSource = `GitHub Release ${releaseTag} (${apkAsset.name})`;
+					filename = apkAsset.name || APK_METADATA.releaseFilename;
+					byteSize = Number(apkAsset.size || 0);
+					sha256 = sha256 && /^[a-f0-9]{64}$/i.test(sha256) ? sha256 : 'Published on GitHub Release';
+					generatedAt = apkAsset.updated_at || rel.published_at || generatedAt;
+					checking = false;
+					return;
+				}
+			}
+		} catch {
+			// Offline or CORS restricted -> continue cleanly
 		}
 
 		// 2. Local static asset check (when running inside static Capacitor build)
