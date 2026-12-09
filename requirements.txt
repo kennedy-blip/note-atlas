@@ -1,0 +1,3 @@
+# NOTE-ATLAS Python 3.12 Knowledge Core & Vercel Serverless Runtime
+# Pure Python standard library only — guarantees zero-dependency parity
+# across Vercel serverless, offline local dev, and CI verification.

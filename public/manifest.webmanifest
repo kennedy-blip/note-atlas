@@ -1,0 +1,17 @@
+{
+  "name": "NOTE-ATLAS",
+  "short_name": "Note-Atlas",
+  "description": "Local-first CRDT notes, databases, knowledge graph, flashcards, Zen Writer, and offline Android APK.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0e14",
+  "theme_color": "#0c0e14",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='%230c0e14'/><path d='M52 132V60l44 44 44-44v72' stroke='%236ea8ff' stroke-width='14' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

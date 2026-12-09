@@ -1,0 +1,26 @@
+{
+  "appId": "com.noteatlas.app",
+  "appName": "Note-Atlas",
+  "webDir": "build",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "AtlasFocusPlugin": {
+      "enabled": true
+    },
+    "AtlasHapticsPlugin": {
+      "enabled": true
+    },
+    "AtlasVaultPlugin": {
+      "enabled": true
+    },
+    "AtlasScanPlugin": {
+      "enabled": true
+    }
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0c0e14"
+  }
+}

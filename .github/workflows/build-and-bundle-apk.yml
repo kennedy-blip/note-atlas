@@ -1,0 +1,116 @@
+name: Build and Bundle Note-Atlas Android APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Install npm dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run zero-TS & Knowledge Core tests
+        run: |
+          npm run check:zero-ts
+          npm test
+
+      - name: Build static Capacitor web bundle
+        env:
+          BUILD_TARGET: capacitor
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build Android APK with Gradle
+        run: |
+          cd android
+          gradle assembleDebug --no-daemon
+
+      - name: Bundle APK + SHA-256 into public/downloads
+        run: |
+          mkdir -p public/downloads
+          cp android/app/build/outputs/apk/debug/app-debug.apk public/downloads/note-atlas.apk
+          sha256sum public/downloads/note-atlas.apk > public/downloads/note-atlas.apk.sha256
+          ls -lh public/downloads/
+
+      - name: Resolve APK Release Tag
+        id: release_meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG=$(node -e "import('./src/lib/engines/apkStreamGenerator.js').then(m => console.log(m.APK_METADATA.releaseTag))")
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Resolved release tag: ${TAG}"
+
+      - name: Publish APK & SHA-256 to GitHub Release Tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release_meta.outputs.tag }}
+        run: |
+          DIGEST=$(cut -d' ' -f1 public/downloads/note-atlas.apk.sha256)
+          NOTES_FILE=$(mktemp)
+          cat > "${NOTES_FILE}" <<EOF
+          NOTE-ATLAS Android APK Release (${TAG})
+          - Package ID: \`com.noteatlas.app\`
+          - Android SDK: \`minSdk 24 / targetSdk 34\`
+          - SHA-256: \`${DIGEST}\`
+          - Built automatically by GitHub Actions from \`${GITHUB_SHA}\`
+          EOF
+          sed -i 's/^          //' "${NOTES_FILE}"
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" \
+              public/downloads/note-atlas.apk \
+              public/downloads/note-atlas.apk.sha256 \
+              --clobber
+            gh release edit "${TAG}" --notes-file "${NOTES_FILE}"
+          else
+            gh release create "${TAG}" \
+              public/downloads/note-atlas.apk \
+              public/downloads/note-atlas.apk.sha256 \
+              --target "${GITHUB_SHA}" \
+              --title "NOTE-ATLAS Android APK (${TAG})" \
+              --notes-file "${NOTES_FILE}"
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: note-atlas-android-apk
+          path: |
+            public/downloads/note-atlas.apk
+            public/downloads/note-atlas.apk.sha256

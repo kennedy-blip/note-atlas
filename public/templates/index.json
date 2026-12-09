@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "templates": [
+    "meeting-notes",
+    "project-sprint",
+    "weekly-review",
+    "reading-log",
+    "habit-tracker"
+  ]
+}
