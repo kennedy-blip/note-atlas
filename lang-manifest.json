@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-09T02:18:37.442Z",
+  "generatedAt": "2026-12-09T02:21:11.766Z",
   "typescriptPct": 0,
-  "totalSourceBytes": 543714,
+  "totalSourceBytes": 543662,
   "breakdown": [
     {
       "language": "Svelte",
       "color": "#ff3e00",
       "files": 29,
       "bytes": 220875,
-      "pct": 40.62
+      "pct": 40.63
     },
     {
       "language": "JavaScript",
@@ -28,8 +28,8 @@
       "language": "Kotlin",
       "color": "#7f52ff",
       "files": 5,
-      "bytes": 22646,
-      "pct": 4.17
+      "bytes": 22594,
+      "pct": 4.16
     },
     {
       "language": "GLSL",
